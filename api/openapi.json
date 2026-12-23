@@ -1,0 +1,478 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DASATA Commerce API",
+    "version": "1.0.0",
+    "description": "Versioned REST API backed by the Fashion Ecommerce SQLite schema. Entity IDs and their foreign keys are positive integers; product URL slugs, module keys, provider IDs, and SKUs remain strings. Product variants hold SKU, size, colour, and decimal INR pricing; Inventory_Balances stores location-specific stock. Catalog hierarchy is genre → category → product. Monetary amounts in API order totals are decimal INR strings; Razorpay amounts are paise."
+  },
+  "servers": [{ "url": "http://127.0.0.1:8001" }],
+  "components": {
+    "securitySchemes": {
+      "AdminBearer": { "type": "http", "scheme": "bearer", "description": "Local development admin token configured as DASATA_ADMIN_TOKEN." }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": { "code": { "type": "string" }, "message": { "type": "string" } }
+          }
+        }
+      },
+      "OrderItemInput": {
+        "type": "object",
+        "required": ["id", "quantity"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "sku": { "type": "string", "description": "Variant SKU; required for products with size/colour variants." },
+          "quantity": { "type": "integer", "minimum": 1, "maximum": 10 }
+        }
+      },
+      "ProductVariantInput": {
+        "type": "object",
+        "required": ["sku", "color", "cost", "mrp", "price", "stockByWarehouse"],
+        "properties": {
+          "sku": { "type": "string", "maxLength": 64 },
+          "size": { "type": "string" },
+          "color": { "type": "string" },
+          "cost": { "type": "number", "minimum": 0 },
+          "mrp": { "type": "number", "minimum": 0 },
+          "price": { "type": "number", "minimum": 0 },
+          "stockByWarehouse": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+        }
+      },
+      "ProductCreateInput": {
+        "type": "object",
+        "required": ["slug", "name", "genreId", "category", "description", "images", "variants"],
+        "properties": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "name": { "type": "string", "maxLength": 160 },
+          "genreId": { "type": "integer", "minimum": 1 },
+          "category": { "type": "string" },
+          "description": { "type": "string" },
+          "additionalInformation": { "type": "string" },
+          "images": { "type": "array", "maxItems": 10, "items": { "type": "string" } },
+          "variants": { "type": "array", "minItems": 1, "maxItems": 200, "items": { "$ref": "#/components/schemas/ProductVariantInput" } }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Check API readiness",
+        "responses": { "200": { "description": "API is ready." } }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "Get this OpenAPI document",
+        "responses": { "200": { "description": "OpenAPI 3.1 document." } }
+      }
+    },
+    "/api/v1/categories": {
+      "get": {
+        "summary": "List active product categories",
+        "responses": { "200": { "description": "Categories with active product counts." } }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "summary": "List/search active catalog products",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Catalog products with INR prices and available stock." } }
+      }
+    },
+    "/api/v1/orders": {
+      "post": {
+        "summary": "Deprecated; orders are created only after payment succeeds",
+        "responses": { "410": { "description": "Use the Razorpay checkout flow." } }
+      }
+    },
+    "/api/v1/payments/razorpay/order": {
+      "post": {
+        "summary": "Create a pending checkout and server-side Razorpay order in INR",
+        "description": "Stores checkout details without creating a commerce order. A commerce order is created only after payment verification succeeds. Requires the Razorpay module and server credentials. Amounts use paise.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "phone", "address", "state", "city", "postalCode", "items"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" },
+                  "phone": { "type": "string" },
+                  "address": { "type": "string" },
+                  "state": { "type": "string" },
+                  "city": { "type": "string" },
+                  "postalCode": { "type": "string" },
+                  "items": { "type": "array", "items": { "$ref": "#/components/schemas/OrderItemInput" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Razorpay order and pending checkout created; no commerce order exists yet." },
+          "400": { "description": "Invalid checkout details or items." },
+          "409": { "description": "Razorpay module is disabled or stock is insufficient." },
+          "503": { "description": "Razorpay credentials are not configured." }
+        }
+      }
+    },
+    "/api/v1/payments/razorpay/verify": {
+      "post": {
+        "summary": "Verify and capture payment before creating the commerce order",
+        "description": "Verifies the Checkout HMAC signature, fetches the payment from Razorpay, captures authorized payments, and creates the order and stock movements only after confirming the captured amount, currency, and checkout.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["checkoutId", "providerOrderId", "paymentId", "signature"],
+                "properties": {
+                  "checkoutId": { "type": "integer", "minimum": 1 },
+                  "providerOrderId": { "type": "string" },
+                  "paymentId": { "type": "string" },
+                  "signature": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Captured payment verified and order finalized." },
+          "400": { "description": "Payment signature or order reference is invalid." },
+          "409": { "description": "Payment is not captured or its amount/order does not match." },
+          "503": { "description": "Razorpay credentials are not configured." }
+        }
+      }
+    },
+    "/api/v1/admin/products": {
+      "get": {
+        "summary": "List all catalog products for administration",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "All products including inactive products." }, "401": { "description": "Missing or invalid admin token." } }
+      },
+      "post": {
+        "summary": "Create a product and its zero-stock records",
+        "security": [{ "AdminBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProductCreateInput" } } }
+        },
+        "responses": { "201": { "description": "Product and variant SKUs created with per-warehouse stock." }, "400": { "description": "Invalid product." } }
+      }
+    },
+    "/api/v1/admin/catalog/taxonomy": {
+      "get": {
+        "summary": "List catalog genres and genre-specific categories",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Genre → category taxonomy." } }
+      }
+    },
+    "/api/v1/admin/catalog/genres": {
+      "post": {
+        "summary": "Add a catalog genre",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "201": { "description": "Genre created." }, "409": { "description": "Genre already exists." } }
+      }
+    },
+    "/api/v1/admin/catalog/categories": {
+      "post": {
+        "summary": "Add a category under a genre",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "201": { "description": "Genre category created." }, "409": { "description": "Category already exists in that genre." } }
+      }
+    },
+    "/api/v1/admin/media": {
+      "post": {
+        "summary": "Upload a product picture",
+        "security": [{ "AdminBearer": [] }],
+        "description": "Accepts base64 encoded JPG, PNG, GIF, or WebP images up to 4 MB.",
+        "responses": { "201": { "description": "Image stored under the storefront assets path." }, "400": { "description": "Unsupported or invalid image." } }
+      }
+    },
+    "/api/v1/admin/overview": {
+      "get": {
+        "summary": "Get dashboard analytics and recent operational activity",
+        "security": [{ "AdminBearer": [] }],
+        "responses": {
+          "200": { "description": "Today’s paid revenue, order and customer totals, low-stock items, and recent orders." },
+          "401": { "description": "Missing or invalid admin token." }
+        }
+      }
+    },
+    "/api/v1/admin/modules": {
+      "get": {
+        "summary": "List available commerce modules and provider configuration status",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Installed core modules and provider configuration readiness. settings contains only non-secret fields such as Razorpay key ID; configuredSettings contains names of saved settings. Credential values are never returned." } }
+      }
+    },
+    "/api/v1/admin/modules/configure": {
+      "post": {
+        "summary": "Update or clear configuration for an installed integration module",
+        "description": "Accepts allowlisted integration settings and writes them to ~/.config/dasata/module-settings.json, outside the static-web root, with owner-only permissions. Secret values are never returned. Empty setting values leave existing values unchanged; use clear to remove values. Process environment variables take precedence.",
+        "security": [{ "AdminBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["id"],
+                "properties": {
+                  "id": { "type": "integer", "minimum": 1 },
+                  "settings": { "type": "object", "description": "Module-specific allowlisted string values." },
+                  "clear": { "type": "array", "items": { "type": "string" }, "description": "Allowlisted setting keys to remove." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Configuration saved; returns only configured status and updated setting names." },
+          "400": { "description": "Module setting is invalid." },
+          "409": { "description": "Install the integration before configuring it." }
+        }
+      }
+    },
+    "/api/v1/admin/modules/install": {
+      "post": {
+        "summary": "Enable an available provider integration module",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Integration enabled; provider credentials may still be required." }, "404": { "description": "Module is not available." } }
+      }
+    },
+    "/api/v1/admin/modules/uninstall": {
+      "post": {
+        "summary": "Disable an optional provider integration module",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Integration disabled." }, "409": { "description": "Core modules cannot be disabled." } }
+      }
+    },
+    "/api/v1/admin/products/{productId}": {
+      "patch": {
+        "summary": "Update catalog fields or active state",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [{ "name": "productId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "responses": { "200": { "description": "Product updated." }, "404": { "description": "Product not found." } }
+      }
+    },
+    "/api/v1/admin/inventory": {
+      "get": {
+        "summary": "List stock by product and warehouse",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Inventory levels." } }
+      }
+    },
+    "/api/v1/admin/inventory/adjust": {
+      "post": {
+        "summary": "Record an audited stock adjustment",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Stock adjusted." }, "409": { "description": "Adjustment would result in negative stock." } }
+      }
+    },
+    "/api/v1/admin/warehouses": {
+      "get": {
+        "summary": "List warehouses",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Warehouses." } }
+      },
+      "post": {
+        "summary": "Create a warehouse and zero-stock records",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "201": { "description": "Warehouse created." } }
+      }
+    },
+    "/api/v1/admin/customers": {
+      "get": {
+        "summary": "List customer records and paid-order totals",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Customer records." } }
+      }
+    },
+    "/api/v1/admin/orders": {
+      "get": {
+        "summary": "List recent orders with warehouse, shipping confirmation, items, and lifecycle status",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Up to 500 orders with line items, assigned or eligible warehouse, shippability reasons, exchange status, and shipment tracking." } }
+      },
+      "patch": {
+        "summary": "Atomically advance selected paid orders through valid lifecycle transitions",
+        "security": [{ "AdminBearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["orderIds", "status"],
+                "properties": {
+                  "orderIds": { "type": "array", "minItems": 1, "maxItems": 500, "items": { "type": "integer", "minimum": 1 } },
+                  "status": { "type": "string", "enum": ["processing", "ready_for_pickup", "picked_up", "shipping_in_transit", "reached_destination", "out_for_delivery", "delivery_rescheduled", "delivery_failed", "returning_to_origin", "return_in_transit", "reached_origin_hub", "returned", "inspect", "damaged", "refurbish", "restock", "rejected"] },
+                  "note": { "type": "string", "maxLength": 500 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "All selected order statuses updated atomically." },
+          "409": { "description": "One or more selected orders are unpaid, unshippable, or out of sequence; no statuses are changed." }
+        }
+      }
+    },
+    "/api/v1/admin/orders/labels.pdf": {
+      "get": {
+        "summary": "Retrieve carrier-issued labels for selected booked orders",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [
+          { "name": "ids", "in": "query", "required": true, "description": "Comma-separated order IDs (1–100). Every order must have a booked shipment.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Delhivery PDF shipping labels.", "content": { "application/pdf": { "schema": { "type": "string", "format": "binary" } } } },
+          "409": { "description": "One or more selected orders have no booked label." },
+          "502": { "description": "Delhivery failed or returned an invalid label." }
+        }
+      }
+    },
+    "/api/v1/admin/orders/export.csv": {
+      "get": {
+        "summary": "Export all orders or a selected order set to CSV",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [
+          { "name": "ids", "in": "query", "description": "Comma-separated order IDs; omit to export all orders.", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "CSV export of all orders, customers, items, payment, fulfillment, and tracking details." } }
+      }
+    },
+    "/api/v1/admin/orders/{orderId}": {
+      "get": {
+        "summary": "Get order details, status history, and linked exchanges",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "responses": { "200": { "description": "Detailed order record." }, "404": { "description": "Order not found." } }
+      },
+      "patch": {
+        "summary": "Advance a paid order through a valid lifecycle transition",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "type": "string", "enum": ["processing", "ready_for_pickup", "picked_up", "shipping_in_transit", "reached_destination", "out_for_delivery", "delivery_rescheduled", "delivery_failed", "returning_to_origin", "return_in_transit", "reached_origin_hub", "returned", "inspect", "damaged", "refurbish", "restock", "rejected"] },
+                  "note": { "type": "string", "maxLength": 500 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Order status updated." },
+          "409": { "description": "Order is unpaid or the requested status is out of sequence." }
+        }
+      }
+    },
+    "/api/v1/admin/orders/{orderId}/recheck": {
+      "post": {
+        "summary": "Recheck and allocate stock from one active warehouse",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "responses": { "200": { "description": "Shippability result, warehouse, and reasons." }, "409": { "description": "Order is not paid." } }
+      }
+    },
+    "/api/v1/admin/orders/{orderId}/exchanges": {
+      "post": {
+        "summary": "Request an exchange for a delivered order",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [{ "name": "orderId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reason", "items"],
+                "properties": {
+                  "reason": { "type": "string", "maxLength": 500 },
+                  "items": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "type": "object", "required": ["orderItemId", "quantity"], "properties": { "orderItemId": { "type": "integer", "minimum": 1 }, "quantity": { "type": "integer", "minimum": 1 } } } }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Exchange request created." }, "409": { "description": "Order is not delivered or has an active exchange." } }
+      }
+    },
+    "/api/v1/admin/exchanges/{exchangeId}": {
+      "patch": {
+        "summary": "Advance a linked exchange request through pickup, receipt, and inspection",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [{ "name": "exchangeId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string", "enum": ["exchange_approved", "exchange_rejected", "scheduled_for_pickup", "pickup_rescheduled", "picked_up_returning_to_origin", "reached_origin", "inspect", "damaged", "refurbish", "restock"] } } } } }
+        },
+        "responses": { "200": { "description": "Exchange status updated; replacement order is created after return receipt and inspection." }, "409": { "description": "Exchange transition is out of sequence." } }
+      }
+    },
+    "/api/v1/admin/cases": {
+      "get": {
+        "summary": "List customer-service cases",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "200": { "description": "Service cases." } }
+      },
+      "post": {
+        "summary": "Create a customer-service case",
+        "security": [{ "AdminBearer": [] }],
+        "responses": { "201": { "description": "Case created." } }
+      }
+    },
+    "/api/v1/admin/cases/{caseId}": {
+      "patch": {
+        "summary": "Update customer-service case status",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [{ "name": "caseId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "responses": { "200": { "description": "Case updated." } }
+      }
+    },
+    "/api/v1/admin/reports/sales": {
+      "get": {
+        "summary": "Aggregate paid sales for a date range",
+        "security": [{ "AdminBearer": [] }],
+        "parameters": [
+          { "name": "from", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "to", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Paid revenue, daily sales, and top products." } }
+      }
+    },
+    "/api/v1/shipments/delhivery": {
+      "post": {
+        "summary": "Book Delhivery pickup for a paid, shippable order ready for pickup",
+        "security": [{ "AdminBearer": [] }],
+        "description": "Requires DELHIVERY_API_TOKEN, status ready_for_pickup, a complete ship-to address, and a single-warehouse stock allocation. Successful booking advances the order to pickup_scheduled.",
+        "responses": {
+          "201": { "description": "Shipment created." },
+          "409": { "description": "Order is unpaid, unshippable, not ready for pickup, or shipment already exists." },
+          "503": { "description": "Delhivery is not configured." }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#191919" />
+    <title>DASATA — Admin</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="login-panel" id="login-panel">
+        <h1>Admin workspace</h1>
+        <p>Enter the admin API token configured on your commerce server.</p>
+        <form id="login-form">
+          <label for="admin-token">Admin token</label>
+          <input id="admin-token" type="password" autocomplete="current-password" required />
+          <button type="submit">Connect securely</button>
+        </form>
+        <p class="notice" id="login-message" role="status"></p>
+      </section>
+
+      <section id="workspace" class="workspace" hidden>
+        <aside class="sidebar" id="admin-sidebar">
+          <a class="brand" href="#" data-section="overview"><span class="brand-mark">D</span><span>DASATA<small>COMMERCE</small></span></a>
+          <p class="nav-label">WORKSPACE</p>
+          <nav class="tabs" aria-label="Admin sections">
+            <button class="active" data-section="overview"><span aria-hidden="true">◫</span> Overview</button>
+            <button data-section="catalog"><span aria-hidden="true">◇</span> Catalog</button>
+            <button data-section="inventory"><span aria-hidden="true">▦</span> Inventory</button>
+            <button data-section="warehouses"><span aria-hidden="true">⌂</span> Locations</button>
+            <button data-section="orders"><span aria-hidden="true">▤</span> Orders</button>
+            <button data-section="support"><span aria-hidden="true">♡</span> Customer service</button>
+            <button data-section="reports"><span aria-hidden="true">▥</span> Sales reports</button>
+            <button data-section="modules"><span aria-hidden="true">⊞</span> Modules</button>
+          </nav>
+          <div class="sidebar-footer"><span class="sidebar-connection"><span class="online-dot"></span> Commerce API connected</span><button class="sidebar-signout secondary" id="sign-out"><span class="sidebar-signout-icon" aria-hidden="true">↪</span><span class="sidebar-signout-label">Sign out</span></button></div>
+        </aside>
+        <div class="main-area">
+          <header class="topbar">
+            <div class="topbar-heading"><button type="button" class="sidebar-toggle secondary" id="toggle-sidebar" aria-controls="admin-sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">☰</button><h1 id="page-title">Overview</h1></div>
+            <div class="live-status"><span class="online-dot"></span><span>Live updates · every 15 seconds</span><button class="secondary" id="refresh-dashboard" aria-label="Refresh dashboard">Refresh</button></div>
+          </header>
+          <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+        <nav class="catalog-subnav" id="catalog-subnav" aria-label="Catalog pages" hidden>
+          <button type="button" data-catalog-page="catalog-list">Catalog list</button>
+          <button type="button" data-catalog-page="product-list">Product list</button>
+          <button type="button" data-catalog-page="product-create">Add new product</button>
+        </nav>
+
+        <section class="dashboard-section" data-panel="overview">
+          <div class="metrics-grid">
+            <article class="metric-card"><span>Revenue today</span><strong id="metric-revenue">—</strong><small>Paid orders · INR</small></article>
+            <article class="metric-card"><span>Orders today</span><strong id="metric-orders">—</strong><small>Since local midnight</small></article>
+            <article class="metric-card"><span>Pending payments</span><strong id="metric-pending">—</strong><small>Awaiting confirmation</small></article>
+            <article class="metric-card"><span>Open service cases</span><strong id="metric-cases">—</strong><small>Need customer care</small></article>
+            <article class="metric-card"><span>Customers</span><strong id="metric-customers">—</strong><small>Registered checkouts</small></article>
+            <article class="metric-card"><span>Units in stock</span><strong id="metric-stock">—</strong><small>Across active locations</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="section-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent orders</h2></div><button class="text-button" data-section="orders">View all →</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Placed</th></tr></thead><tbody id="dashboard-orders-table"></tbody></table></div>
+            </section>
+            <section class="panel">
+              <div class="section-heading"><div><p class="eyebrow">STOCK CHECK</p><h2>Running low</h2></div><button class="text-button" data-section="inventory">Manage →</button></div>
+              <div id="low-stock-list" class="low-stock-list"></div>
+            </section>
+          </div>
+          <p class="data-updated" id="dashboard-updated">Waiting for first update…</p>
+        </section>
+
+        <section class="catalog-screen" data-panel="catalog-list" hidden>
+          <div class="catalog-tree-toolbar">
+            <p>Browse products by genre, then category.</p>
+            <div class="catalog-tree-actions"><button type="button" class="secondary compact-button" id="catalog-add-genre">+ Genre</button><button type="button" class="secondary compact-button" id="catalog-add-category">+ Category</button></div>
+          </div>
+          <aside class="catalog-tree-panel" aria-label="Product catalog tree">
+            <form id="catalog-genre-form" class="catalog-category-form" hidden>
+              <label for="catalog-genre-name">Genre name</label>
+              <input id="catalog-genre-name" maxlength="80" placeholder="e.g. Men, Women, Kids" required />
+              <button type="submit">Add genre</button>
+            </form>
+            <form id="catalog-category-form" class="catalog-category-form" hidden>
+              <label for="catalog-category-genre">Add category to</label>
+              <select id="catalog-category-genre" required></select>
+              <label for="catalog-category-name">Category name</label>
+              <input id="catalog-category-name" maxlength="100" placeholder="e.g. Jeans, Shoes" required />
+              <button type="submit">Add category</button>
+            </form>
+            <div id="catalog-tree" class="catalog-tree"></div>
+          </aside>
+        </section>
+
+        <section class="catalog-products" data-panel="product-list" hidden>
+          <div class="catalog-products-heading"><div><h2 id="catalog-selection-title">All products</h2><small id="catalog-product-count"></small></div><label class="catalog-search"><span class="visually-hidden">Search products</span><input id="catalog-search" type="search" placeholder="Search products…" /></label></div>
+          <div class="table-wrap"><table><thead><tr><th>Product</th><th>Selling price / MRP</th><th>Cost</th><th>Stock · SKUs</th><th>Status</th><th></th></tr></thead><tbody id="products-table"></tbody></table></div>
+        </section>
+
+        <section class="product-create-panel" data-panel="product-create" hidden>
+          <form id="product-form" class="form-grid">
+            <label>Genre <span class="select-with-action"><select name="genreId" id="product-genre" required></select><button type="button" class="secondary compact-button" id="add-genre">+ Genre</button></span></label>
+            <label>Category <span class="select-with-action"><input name="category" id="product-category" list="catalog-category-list" placeholder="e.g. Shirt, Pants, T-shirt" maxlength="100" required /><button type="button" class="secondary compact-button" id="add-category">+ Category</button></span><datalist id="catalog-category-list"></datalist></label>
+            <label>Product title <input name="name" maxlength="160" required /></label>
+            <label>Product URL slug <input name="slug" placeholder="linen-shirt" pattern="[a-z0-9]+(-[a-z0-9]+)*" required /></label>
+            <label class="span-all">Description <textarea name="description" rows="3" maxlength="5000" required></textarea></label>
+            <label class="span-all">Additional information <textarea name="additionalInformation" rows="2" maxlength="5000" placeholder="Fabric, care instructions, fit, origin…"></textarea></label>
+            <label class="span-all">Product pictures <span class="image-entry"><input id="product-images" name="images" placeholder="Paste image URL(s), one per line" /><input id="product-image-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple /><small>Paste public image URLs or upload JPG, PNG, WebP, or GIF images (max 4 MB each).</small><span id="image-preview" class="image-preview"></span></span></label>
+            <div class="span-all variant-editor">
+              <div class="variant-heading"><div><strong>Variants and SKU</strong><small>Each size and colour combination has its own SKU and location stock.</small></div><button type="button" class="secondary compact-button" id="add-variant">+ Variant</button></div>
+              <div class="table-wrap"><table class="variant-table"><thead id="variant-head"></thead><tbody id="variant-rows"></tbody></table></div>
+            </div>
+            <button type="submit">Create product</button>
+          </form>
+        </section>
+        <section class="product-create-panel" data-panel="product-edit" hidden>
+          <span id="product-edit-title" hidden>Edit product</span>
+          <form id="product-edit-form" class="form-grid">
+            <label>Product name <input name="name" maxlength="160" required /></label>
+            <label>Selling price (INR) <input name="price" type="number" min="0" step="0.01" required /></label>
+            <button type="submit">Save changes</button>
+            <button type="button" class="secondary" id="product-edit-cancel">Cancel</button>
+          </form>
+        </section>
+
+        <section class="panel" data-panel="inventory" hidden>
+          <form id="stock-form" class="form-grid">
+            <label>Product SKU <select name="sku" id="stock-sku" required></select><input type="hidden" name="productId" id="stock-product-id" /></label>
+            <label>Location <select name="warehouseId" id="stock-warehouse" required></select></label>
+            <label>Adjustment <input name="quantityDelta" type="number" step="1" required placeholder="Use a negative number to remove stock" /></label>
+            <label>Reason <select name="reason" required><option value="restock">Restock</option><option value="correction">Stock correction</option><option value="damaged">Damaged stock</option><option value="transfer">Transfer</option></select></label>
+            <label class="span-all">Note <input name="note" maxlength="500" /></label>
+            <button type="submit">Record adjustment</button>
+          </form>
+          <div class="table-wrap inventory-table-wrap"><table><thead><tr><th>Product / SKU</th><th>Location</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Incoming</th><th>Reorder level</th><th>Last stock count</th><th>Last updated</th></tr></thead><tbody id="inventory-table"></tbody></table></div>
+        </section>
+
+        <section class="panel" data-panel="warehouses" hidden>
+          <form id="warehouse-form" class="form-grid">
+            <label>Name <input name="name" required /></label>
+            <label>Location type <select name="locationType" required><option value="Warehouse">Warehouse</option><option value="Store">Offline store</option></select></label>
+            <label class="span-all">Address <input name="address" maxlength="500" /></label>
+            <button type="submit">Add location</button>
+          </form>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Type</th><th>Address</th><th>Status</th></tr></thead><tbody id="warehouses-table"></tbody></table></div>
+        </section>
+
+        <section class="panel" data-panel="orders" hidden>
+          <form id="order-filters" class="order-filters" aria-label="Filter orders">
+            <label>Search orders <input name="search" type="search" placeholder="Order, customer, email, phone" /></label>
+            <label>From date <input name="from" type="date" /></label>
+            <label>To date <input name="to" type="date" /></label>
+            <button type="reset" class="secondary">Clear filters</button>
+            <fieldset class="order-status-filters" id="order-status-filters">
+              <legend>Order status · select any</legend>
+              <label><input type="checkbox" name="status" value="new" /> New</label>
+              <label><input type="checkbox" name="status" value="processing" /> Processing</label>
+              <label><input type="checkbox" name="status" value="ready_for_pickup" /> Ready for pickup</label>
+              <label><input type="checkbox" name="status" value="pickup_scheduled" /> Pickup scheduled</label>
+              <label><input type="checkbox" name="status" value="picked_up" /> Picked up</label>
+              <label><input type="checkbox" name="status" value="shipping_in_transit" /> Shipping in transit</label>
+              <label><input type="checkbox" name="status" value="reached_destination" /> Reached destination</label>
+              <label><input type="checkbox" name="status" value="out_for_delivery" /> Out for delivery</label>
+              <label><input type="checkbox" name="status" value="delivery_rescheduled" /> Delivery rescheduled</label>
+              <label><input type="checkbox" name="status" value="delivery_failed" /> Delivery failed</label>
+              <label><input type="checkbox" name="status" value="returning_to_origin" /> Returning to origin</label>
+              <label><input type="checkbox" name="status" value="return_in_transit" /> Return in transit</label>
+              <label><input type="checkbox" name="status" value="reached_origin_hub" /> Reached origin hub</label>
+              <label><input type="checkbox" name="status" value="returned" /> Returned</label>
+              <label><input type="checkbox" name="status" value="inspect" /> Inspect</label>
+              <label><input type="checkbox" name="status" value="damaged" /> Damaged</label>
+              <label><input type="checkbox" name="status" value="refurbish" /> Refurbish</label>
+              <label><input type="checkbox" name="status" value="restock" /> Restock</label>
+              <label><input type="checkbox" name="status" value="rejected" /> Rejected</label>
+              <label><input type="checkbox" name="status" value="exchange_requested" /> Exchange requested</label>
+              <label><input type="checkbox" name="status" value="exchange_approved" /> Exchange approved</label>
+              <label><input type="checkbox" name="status" value="exchange_rejected" /> Exchange rejected</label>
+              <label><input type="checkbox" name="status" value="scheduled_for_pickup" /> Exchange pickup scheduled</label>
+              <label><input type="checkbox" name="status" value="pickup_rescheduled" /> Pickup rescheduled</label>
+              <label><input type="checkbox" name="status" value="picked_up_returning_to_origin" /> Exchange return picked up</label>
+              <label><input type="checkbox" name="status" value="reached_origin" /> Exchange return received</label>
+            </fieldset>
+          </form>
+          <div class="order-result-row"><p id="orders-result-count" class="order-result-count" role="status" aria-live="polite"></p><button type="button" class="secondary status-filter-toggle" id="toggle-order-status-filters" aria-controls="order-status-filters" aria-expanded="false" aria-pressed="false">Status filters</button></div>
+          <div class="order-actions">
+            <span id="selected-orders-count" role="status" aria-live="polite">0 orders selected</span>
+            <label>Change selected status
+              <select id="bulk-order-status" disabled>
+                <option value="">Select orders first</option>
+              </select>
+            </label>
+            <button type="button" id="apply-order-status" disabled>Update selected</button>
+            <button type="button" class="secondary" id="print-order-labels" disabled>Print selected labels</button>
+            <button type="button" class="secondary" id="export-orders" disabled>Export selected CSV</button>
+          </div>
+          <div class="table-wrap orders-table-wrap" role="region" aria-label="Orders list" tabindex="0">
+            <table>
+              <thead><tr><th scope="col"><input id="select-visible-orders" type="checkbox" aria-label="Select all visible orders" /></th><th scope="col">Order ID</th><th scope="col">Order status</th><th scope="col">Change state</th><th scope="col">Items</th><th scope="col">Warehouse</th><th scope="col">Ship to</th><th scope="col">Details</th><th scope="col">Shipping label</th></tr></thead>
+              <tbody id="orders-table"></tbody>
+            </table>
+          </div>
+        </section>
+        <dialog id="order-detail-dialog" class="order-detail-dialog" aria-labelledby="order-detail-title">
+          <div class="order-detail-header"><h2 id="order-detail-title">Order details</h2><button type="button" class="secondary" id="close-order-details" aria-label="Close order details">×</button></div>
+          <div id="order-detail-content"></div>
+        </dialog>
+
+        <section class="panel" data-panel="support" hidden>
+          <form id="case-form" class="form-grid">
+            <label>Customer email <input name="email" type="email" required /></label>
+            <label>Customer name <input name="name" /></label>
+            <label>Order ID (optional) <input name="orderId" type="number" min="1" step="1" /></label>
+            <label>Subject <input name="subject" maxlength="200" required /></label>
+            <label class="span-all">Message <textarea name="message" rows="3" maxlength="5000" required></textarea></label>
+            <button type="submit">Create case</button>
+          </form>
+          <div class="table-wrap"><table><thead><tr><th>Case</th><th>Customer</th><th>Subject</th><th>Message</th><th>Status</th><th>Created</th></tr></thead><tbody id="cases-table"></tbody></table></div>
+        </section>
+
+        <section class="panel" data-panel="reports" hidden>
+          <form id="report-form" class="form-grid report-form">
+            <label>From <input name="from" type="date" required /></label>
+            <label>To <input name="to" type="date" required /></label>
+            <button type="submit">Run report</button>
+          </form>
+          <div class="report-summary" id="report-summary"></div>
+          <h3>Daily revenue</h3>
+          <div class="table-wrap"><table><thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead><tbody id="daily-table"></tbody></table></div>
+          <h3>Top products</h3>
+          <div class="table-wrap"><table><thead><tr><th>Product</th><th>Units</th><th>Revenue</th></tr></thead><tbody id="top-products-table"></tbody></table></div>
+        </section>
+        <section class="panel" data-panel="modules" hidden>
+          <span class="module-count" id="module-count"></span>
+          <p class="module-intro">Enable commerce features and provider adapters from one place. After installing an integration, choose <strong>Edit settings</strong> to add or update its configuration. Saved secrets are stored server-side and never shown in this dashboard.</p>
+          <div class="module-grid" id="module-grid"></div>
+        </section>
+        <section class="module-settings-page" data-panel="module-settings" hidden>
+          <button type="button" class="text-button module-settings-back" id="module-settings-back">← Back to modules</button>
+          <span id="module-settings-title" hidden></span>
+          <p class="module-intro" id="module-settings-intro"></p>
+          <form id="module-settings-form" class="module-config-form">
+            <div class="module-settings-fields" id="module-settings-fields"></div>
+            <div class="module-config-actions">
+              <button type="submit">Save settings</button>
+              <button type="button" class="secondary" id="module-settings-cancel">Cancel</button>
+            </div>
+          </form>
+        </section>
+        </div>
+      </section>
+    </main>
+    <script src="../config.js?v=same-port-origin-1"></script>
+    <script src="admin.js?v=same-port-origin-1"></script>
+  </body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#191919" />
+    <meta
+      name="description"
+      content="DASATA brings you easy-to-wear fashion, fresh outfits, and everyday essentials. Find your look and wear it your way."
+    />
+    <title>DASATA — Wear it your way</title>
+    <link rel="icon" type="image/png" href="assets/dasata-mark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=shop-category-strip-overflow-1" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="#" data-view="home" aria-label="DASATA home"><img src="assets/dasata-mark.png" alt="" /><span>DASATA</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button data-view="shop">Shop all</button>
+        <a href="#collections" data-scroll="collections">New in</a>
+        <a href="#story" data-scroll="story">Our story</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button search-toggle" aria-label="Search">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="11.5" cy="12" r="7.2"></circle><path d="m17 17.5 5.5 5.5"></path><path class="icon-accent" d="M21.5 3.5v5M19 6h5"></path></svg>
+        </button>
+        <button class="menu-toggle icon-button" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+        <button class="icon-button account-link" data-view="login" aria-label="Account">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="12.5" cy="9" r="3.5"></circle><path d="M5.5 23c.6-4.5 3-7 7-7s6.4 2.5 7 7"></path><path class="icon-accent" d="m22 13 .8 1.8 1.7.7-1.7.8L22 18l-.8-1.7-1.7-.8 1.7-.7L22 13Z"></path></svg>
+        </button>
+        <button class="icon-button bag-link" data-view="cart" aria-label="Shopping bag">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 9h19l-1.7 14H6.2L4.5 9Z"></path><path d="M9 9V6.5a5 5 0 0 1 10 0V9"></path><path class="icon-accent" d="m14 12 1.1 2.4 2.4 1.1-2.4 1.1L14 19l-1.1-2.4-2.4-1.1 2.4-1.1L14 12Z"></path></svg>
+          <span class="cart-count" aria-live="polite">0</span>
+        </button>
+      </div>
+      <form class="search-panel" role="search">
+        <label class="visually-hidden" for="site-search">Search products</label>
+        <input id="site-search" type="search" placeholder="Search for something lovely..." />
+        <button type="submit">Search</button>
+      </form>
+    </header>
+
+    <main id="app">
+      <section class="view home-view" data-page="home">
+        <div class="hero">
+          <div class="hero-visual">
+            <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1500&q=85" alt="Fashion model in a modern everyday outfit" />
+            <div class="hero-shade"></div>
+            <div class="hero-topline"><span>DASATA STUDIO · EST. FOR EVERY DAY</span><span class="eyebrow"><span class="eyebrow-line"></span> THE NEW SEASON, YOUR WAY</span></div>
+            <div class="hero-copy">
+              <h1>GOOD<br />LOOKS.<br /><em>GOOD<br />MOOD.</em></h1>
+              <p>Not dressed for anyone else. Just pieces that feel like you, from the first coffee to the last train home.</p>
+              <button class="button button-dark" data-view="shop">Find your new look <span aria-hidden="true">↗︎</span></button>
+            </div>
+            <button class="hero-next" aria-label="Next campaign image">↗︎</button>
+          </div>
+        </div>
+
+        <div class="ticker" aria-label="DASATA style">
+          <div class="ticker-track">
+            <span>WEAR IT YOUR WAY</span><b>✳︎</b><span>GOOD FIT, GOOD FEELING</span><b>✳︎</b><span>YOUR EVERYDAY, ELEVATED</span><b>✳︎</b><span>WEAR IT YOUR WAY</span><b>✳︎</b><span>GOOD FIT, GOOD FEELING</span><b>✳︎</b><span>YOUR EVERYDAY, ELEVATED</span><b>✳︎</b>
+          </div>
+        </div>
+
+        <section class="film-section" aria-label="DASATA in motion">
+          <video class="film-video" autoplay loop muted playsinline preload="auto" poster="https://images.pexels.com/videos/853919/free-video-853919.jpg?auto=compress&cs=tinysrgb&w=1800" aria-label="Fashion film featuring people moving through the city">
+            <source src="https://videos.pexels.com/video-files/853919/853919-hd_1920_1080_25fps.mp4" type="video/mp4" />
+          </video>
+          <div class="film-overlay"></div>
+          <div class="film-copy" data-reveal>
+            <span class="eyebrow"><span class="eyebrow-line"></span> OUT OF OFFICE. INTO YOURSELF.</span>
+            <h2>Made to<br />move <em>with you.</em></h2>
+            <button class="text-link film-shop-link" data-view="shop">Meet the new season <span>↗︎</span></button>
+          </div>
+          <div class="film-bottomline"><span>REAL PEOPLE. REAL MOVEMENT. NO PERFECT POSES.</span><span class="film-status" aria-live="polite"></span></div>
+        </section>
+
+        <section class="manifesto-section" data-reveal>
+          <span class="manifesto-index">A LITTLE REMINDER — 001</span>
+          <p>YOU DON'T NEED A NEW YOU.<br />JUST A <em>NEW FAVORITE.</em></p>
+          <span class="manifesto-mark" aria-hidden="true">✳︎</span>
+        </section>
+
+        <section class="section collection-section" id="collections" data-reveal>
+          <div class="section-heading">
+            <div><span class="eyebrow">FIND YOUR NEW FAVORITE</span><h2>Dress like <em>yourself.</em></h2></div>
+            <button class="text-link" data-view="shop">Shop the collection <span>↗︎</span></button>
+          </div>
+          <div class="category-grid">
+            <button class="category-card category-large" data-category="clothing">
+              <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1100&q=85" alt="A confident fashion look for the new season" />
+              <span class="category-overlay"><small>01 — THE NEW SEASON</small><strong>Clothing</strong><i>Explore <b>↗︎</b></i></span>
+            </button>
+            <button class="category-card" data-category="tops">
+              <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85" alt="A fresh, easy-to-style seasonal outfit" />
+              <span class="category-overlay"><small>02 — EASY LAYERS</small><strong>Tops</strong><i>Explore <b>↗︎</b></i></span>
+            </button>
+            <button class="category-card" data-category="accessories">
+              <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85" alt="A curated selection of colorful fashion and accessories" />
+              <span class="category-overlay"><small>03 — THE FINISHING TOUCH</small><strong>Accessories</strong><i>Explore <b>↗︎</b></i></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="section bestsellers-section">
+          <div class="section-heading">
+            <div><span class="eyebrow">THE ONES YOU LOVE</span><h2>Everyday <em>icons.</em></h2></div>
+            <button class="text-link" data-view="shop">See all good things <span>↗︎</span></button>
+          </div>
+          <div class="product-grid home-products" id="home-products"></div>
+        </section>
+
+        <section class="story-section" id="story" data-reveal>
+          <div class="story-image"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1300&q=85" alt="Friends finding their own style in the city" /></div>
+          <div class="story-copy">
+            <span class="eyebrow">A NOTE FROM US</span>
+            <h2>Style has<br /><em>no rules.</em></h2>
+            <p>We think getting dressed should feel like you, not like following a rulebook. Find pieces that fit your life, your mood, and whatever the day brings.</p>
+            <p>Wear them your way. That's the whole point.</p>
+            <a class="text-link" href="#footer">A little more about us <span>↗︎</span></a>
+            <span class="story-flower">✳︎</span>
+          </div>
+        </section>
+
+        <section class="newsletter-section" data-reveal>
+          <span class="eyebrow">THE DASATA MAIL</span>
+          <h2>Good style in your <em>inbox.</em></h2>
+          <p>New drops, outfit ideas, and 10% off your first order.</p>
+          <form class="newsletter-form"><label class="visually-hidden" for="newsletter-email">Email address</label><input id="newsletter-email" type="email" placeholder="Your email address" required /><button aria-label="Subscribe">↗︎</button></form>
+          <span class="newsletter-flower">✳︎</span>
+        </section>
+      </section>
+
+      <section class="view shop-view" data-page="shop" hidden>
+        <div class="shop-intro">
+          <span class="eyebrow">FIND YOUR NEW FAVORITE</span>
+          <h1>The style <em>edit.</em></h1>
+          <p>Easy-to-wear pieces, chosen to feel good and go with you.</p>
+        </div>
+        <div class="shop-toolbar">
+          <div class="filter-list" aria-label="Filter products">
+            <button class="filter-chip active" data-filter="All">All things <span class="filter-total"></span></button>
+            <button class="filter-chip" data-filter="Clothing">Clothing</button>
+            <button class="filter-chip" data-filter="Tops">Tops</button>
+            <button class="filter-chip" data-filter="Dresses">Dresses</button>
+            <button class="filter-chip" data-filter="Accessories">Accessories</button>
+          </div>
+          <label class="sort-control">Sort by <select id="sort-products" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label>
+        </div>
+        <p class="shop-result-count"></p>
+        <div class="product-grid shop-products" id="shop-products"></div>
+        <div class="shop-bottom-note"><span>✳︎</span> Thoughtfully made, always.</div>
+      </section>
+
+      <section class="view product-view" data-page="product" hidden>
+        <div class="breadcrumbs"><button data-view="home">Home</button><span>/</span><button data-view="shop">Shop all</button><span>/</span><span class="breadcrumb-product"></span></div>
+        <div class="product-detail" id="product-detail"></div>
+        <section class="section related-section"><div class="section-heading"><div><span class="eyebrow">GOOD TOGETHER</span><h2>A few more <em>favourites.</em></h2></div><button class="text-link" data-view="shop">Shop everything <span>↗︎</span></button></div><div class="product-grid related-products" id="related-products"></div></section>
+      </section>
+
+      <section class="view login-view" data-page="login" hidden>
+        <div class="login-layout">
+          <div class="login-image"><img src="https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=1200&q=85" alt="A fashion look for a night out" /><span>WEAR IT YOUR WAY</span></div>
+          <div class="login-content">
+            <span class="eyebrow">YOUR LITTLE CORNER</span>
+            <h1>Good to have<br /><em>you here.</em></h1>
+            <p>Sign in for a little more lovely. Your saved things, orders, and details all in one place.</p>
+            <form class="login-form">
+              <label for="login-email">Email address</label><input id="login-email" type="email" placeholder="you@example.com" required />
+              <label for="login-password">Password</label><input id="login-password" type="password" placeholder="At least 8 characters" minlength="8" required />
+              <button class="button button-dark" type="submit">Sign in <span>↗︎</span></button>
+            </form>
+            <p class="login-message" aria-live="polite"></p>
+            <div class="login-divider"><span>NEW AROUND HERE?</span></div>
+            <button class="button button-outline create-account">Create an account</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view cart-view" data-page="cart" hidden>
+        <div class="cart-heading"><span class="eyebrow">YOUR GOOD THINGS</span><h1>Your bag <em>of lovely.</em></h1><p class="cart-subtitle"></p></div>
+        <div class="cart-layout">
+          <div class="cart-items" id="cart-items"></div>
+          <aside class="order-summary">
+            <span class="eyebrow">A LITTLE RECAP</span>
+            <div class="summary-line"><span>Subtotal</span><span class="summary-subtotal">₹0.00</span></div>
+            <div class="summary-line"><span>Shipping</span><span class="summary-shipping">Calculated at checkout</span></div>
+            <div class="summary-line summary-total"><span>Total</span><span class="summary-total-value">₹0.00</span></div>
+            <p class="shipping-note">You’re <strong class="shipping-remaining">₹1,000.00</strong> away from complimentary shipping.</p>
+            <form class="checkout-form">
+              <span class="checkout-title">READY WHEN YOU ARE</span>
+              <label for="checkout-name">Full name</label><input id="checkout-name" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+              <label for="checkout-email">Email address</label><input id="checkout-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+              <label for="checkout-phone">Phone number</label><input id="checkout-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Phone number" required />
+              <label for="checkout-address">Shipping address</label><input id="checkout-address" name="address" type="text" autocomplete="street-address" placeholder="Street address" required />
+              <label for="checkout-state">State</label><input id="checkout-state" name="state" type="text" autocomplete="address-level1" placeholder="State" required />
+              <div class="checkout-fields"><div><label for="checkout-city">City</label><input id="checkout-city" name="city" type="text" autocomplete="address-level2" placeholder="City" required /></div><div><label for="checkout-zip">PIN code</label><input id="checkout-zip" name="postalCode" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="PIN code" required /></div></div>
+              <button type="submit" class="button button-dark checkout-button">Continue to checkout <span>↗︎</span></button>
+              <p class="checkout-message" aria-live="polite"></p>
+            </form>
+            <div class="secure-note"><span>⌑</span> A safe little checkout. Your details stay yours.</div>
+          </aside>
+        </div>
+        <div class="cart-continue"><button class="text-link" data-view="shop"><span>←</span> Keep wandering</button></div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="footer">
+      <div class="footer-main">
+        <div class="footer-brand"><a class="wordmark" href="#" data-view="home" aria-label="DASATA home"><img src="assets/dasata-mark.png" alt="" /><span>DASATA</span></a><p>Good clothes, good energy.<br />Wear it your way.</p><div class="social-links"><a href="#footer" aria-label="Instagram">ig</a><a href="#footer" aria-label="Pinterest">p</a><a href="#footer" aria-label="TikTok">tk</a></div></div>
+        <div class="footer-column"><span>COME ON IN</span><button data-view="shop">Shop all</button><a href="#collections">New in</a><a href="#story">Our story</a><a href="#footer">Style notes</a></div>
+        <div class="footer-column"><span>THE SMALL PRINT</span><a href="#footer">Shipping & returns</a><a href="#footer">Size guide</a><a href="#footer">FAQs</a><a href="#footer">Get in touch</a></div>
+        <div class="footer-note"><span>✳︎</span><p>Wear it<br />your way.</p></div>
+      </div>
+      <div class="footer-bottom"><span>© DASATA STUDIO 2025</span><span>MADE WITH A LITTLE MORE MEANING.</span><button class="back-top">BACK TO TOP ↑</button></div>
+    </footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script src="config.js?v=same-port-origin-1"></script>
+    <script src="app.js?v=same-port-origin-1"></script>
+  </body>
+</html>
